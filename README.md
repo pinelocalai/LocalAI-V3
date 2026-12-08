@@ -5,6 +5,7 @@
 <br/><br/>
 
 [![Hugging Face](https://img.shields.io/badge/Hugging_Face-Offline_Bundle_%26_Model_Hub-FFD21E?style=flat-square&logo=huggingface&logoColor=000)](https://huggingface.co/pine66666/voicestudio-agent)
+[![Read Paper](https://img.shields.io/badge/Paper-IEEE_Two--Column_PDF_(25_pp.)-B91C1C?style=flat-square&logo=adobeacrobatreader&logoColor=white)](./paper/VoiceStudio-Edge_IEEE_Paper.pdf)
 [![Software License](https://img.shields.io/badge/Software_License-MIT-2563EB?style=flat-square)](./LICENSE)
 [![XTTS-v2 Weights](https://img.shields.io/badge/XTTS--v2_Weights-CPML_Non--Commercial-D97706?style=flat-square)](./docs/NOTICE.md)
 [![Platform](https://img.shields.io/badge/Platform-Windows_10%2F11_·_CUDA_8GB%2B-0F172A?style=flat-square)](#5-quick-start--verification)
@@ -19,6 +20,7 @@
 [Limitations](#3-engineering-limitations--roadmap) &nbsp;·&nbsp;
 [Governance](#4-legal-ethical--biometric-governance) &nbsp;·&nbsp;
 [Quick Start](#5-quick-start--verification) &nbsp;·&nbsp;
+[Paper (PDF)](./paper/VoiceStudio-Edge_IEEE_Paper.pdf) &nbsp;·&nbsp;
 [Citation](#6-licensing--citation)
 
 </div>
@@ -205,6 +207,7 @@ voicestudio-agent/
 ├── core/            # ASR, GGUF LLM, XTTS-v2, F5-TTS (AI50), streaming queue, MCP, RAG, CVCG & Anti-Clone forensics
 ├── data/            # Consented reference voices, screenplay scripts, RAG index, paper figures
 ├── docs/            # MODEL_SETUP.md, QUICKSTART.md, NOTICE.md, SECURITY.md, CHANGELOG.md, CONTRIBUTING.md
+├── paper/           # Clean IEEE Two-Column Paper PDF (25 pp., VoiceStudio-Edge_IEEE_Paper.pdf)
 ├── models/          # Offline model weights layout, CPML notice & CPU Layer-0 Anti-Clone probe (anti_clone_xtts_probe.npz)
 ├── tests/           # Automated unit & end-to-end test suite (pytest)
 ├── tools/           # Model downloader, system diagnostics, QLoRA training & RAG builders
