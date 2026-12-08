@@ -1,0 +1,211 @@
+{
+  "script_id": "the_midnight_cipher",
+  "title": "The Midnight Cipher at Blackwood Manor",
+  "description": "A high-tension Gothic psychological suspense rehearsal between Detective Julian Vance and the enigmatic cryptographer Lady Evelyn Blackwood.",
+  "characters": [
+    "Detective Vance (Actor A)",
+    "Lady Evelyn (AI Co-Star)"
+  ],
+  "lines": [
+    {
+      "index": 1,
+      "speaker": "Detective Vance (Actor A)",
+      "text": "Midnight strikes, Lady Evelyn. The rain has washed away the roads, and we are quite alone in this echoing tomb. Will you finally tell me why your father's study was locked from the inside?",
+      "translation": "午夜钟声敲响了，艾芙琳小姐。暴雨冲垮了下山的山路，这座回音回荡的墓穴般的庄园里只剩我们两人了。你现在愿意告诉我，为什么令尊的书房是从门内反锁的了吗？",
+      "emotion": "neutral",
+      "stage_note": "Slow, methodical footsteps across parquet floor. Rain hammering against the tall stained-glass windows.",
+      "speed": 0.98,
+      "temperature": 0.65
+    },
+    {
+      "index": 2,
+      "speaker": "Lady Evelyn (AI Co-Star)",
+      "text": "My father feared many things, Inspector. The dark, the ticking of his own clocks, and above all... the men who came from London in black carriages. A bolted oak door is hardly a mystery; it was his sanctuary.",
+      "translation": "家父害怕很多东西，督察。黑暗、他亲手所造钟表的滴答声，以及……那些乘着黑色马车从伦敦来的人。一扇插上铜栓的橡木门谈不上什么谜团；那是他的避难所。",
+      "emotion": "neutral",
+      "stage_note": "Poised by the cold marble fireplace, fingers delicately clasping a porcelain teacup. A mask of aristocratic stillness.",
+      "speed": 1.00,
+      "temperature": 0.62
+    },
+    {
+      "index": 3,
+      "speaker": "Detective Vance (Actor A)",
+      "text": "A sanctuary does not smell of kerosene, nor does it contain a hearth full of scorched parchment. I pulled these fragments from the ashes. Three pages of the Crown's naval cipher, bearing your handwriting in the margins.",
+      "translation": "避难所可不会散发着煤油的气味，壁炉里也不会塞满烧焦的羊皮纸残页。我从余烬里夹出了这些碎片——整整三页皇家海军的最高军机密码，边缘上还留着你的字迹批注。",
+      "emotion": "intense",
+      "stage_note": "Pulling charred paper fragments from his coat pocket, stepping into the dim candlelight.",
+      "speed": 1.02,
+      "temperature": 0.70
+    },
+    {
+      "index": 4,
+      "speaker": "Lady Evelyn (AI Co-Star)",
+      "text": "You wield those fragments like a dagger, Inspector Vance. But you mistake a shield for a weapon. I did not burn those pages to conceal a crime; I burned them to keep hundreds of sailors from sinking to the ocean floor.",
+      "translation": "你把那些残片挥舞得像把匕首一样，万斯督察。可你把盾牌错当成了凶器。我烧掉那些纸页绝非为了掩盖罪行，而是为了阻止数百名水兵沉入冰冷的海底。",
+      "emotion": "authoritative",
+      "stage_note": "Her posture straightens sharply, porcelain cup rattling slightly against the saucer. Eyes piercing with cold defiance.",
+      "speed": 1.05,
+      "temperature": 0.68
+    },
+    {
+      "index": 5,
+      "speaker": "Detective Vance (Actor A)",
+      "text": "Then explain the blood on the grandfather clock pendulum. It didn't belong to a phantom, Evelyn. It matches the blood type of Lord Alistair.",
+      "translation": "那么请你解释一下老祖父钟摆锤上的血迹。那可不是什么幽灵留下的，艾芙琳。那血型与阿利斯泰尔勋爵完全吻合。",
+      "emotion": "intense",
+      "stage_note": "Low, accusing growl. Vance leans over the mahogany writing desk, trapping her gaze.",
+      "speed": 1.00,
+      "temperature": 0.72
+    },
+    {
+      "index": 6,
+      "speaker": "Lady Evelyn (AI Co-Star)",
+      "text": "Keep your voice down... please. Listen to the wainscoting. Do you hear that rhythmic clicking behind the oak panels? He didn't build ordinary timepieces. The entire manor is a gearwork mechanism, and the pendulum was the trigger.",
+      "translation": "小声点……求你。听听护墙板后面的声音。你听见橡木护墙后那阵有节奏的咔哒声了吗？他造的可不是普通钟表。整座庄园就是一套齿轮机关，而钟摆正是它的触发机括。",
+      "emotion": "whisper",
+      "stage_note": "Breathing turns shallow and rapid. Eyes darting nervously toward the shadowy corner of the study.",
+      "speed": 0.94,
+      "temperature": 0.65
+    },
+    {
+      "index": 7,
+      "speaker": "Detective Vance (Actor A)",
+      "text": "A trigger for what? The safe behind his portrait is hollowed out. The military ledger is gone, and so is the body. Are you telling me your father is alive in these walls?",
+      "translation": "什么东西的触发机括？他肖像画背后的暗格保险柜已经空了。军用机密账本不翼而飞，连尸体都无影无踪。你是在告诉我，你父亲还活着，就藏在这庄园的墙壁暗道里？",
+      "emotion": "intense",
+      "stage_note": "Urgent, probing whisper. Vance turns his ear toward the library wall, hand instinctively hovering over his holster.",
+      "speed": 1.04,
+      "temperature": 0.74
+    },
+    {
+      "index": 8,
+      "speaker": "Lady Evelyn (AI Co-Star)",
+      "text": "No... Father died seventy-two hours ago. He cut his own hand across the brass pendulum to seal the clockwork lock with his blood. He knew they were coming for the cipher key, and he made sure only I could ever retrieve it.",
+      "translation": "不……父亲七十二小时前就已经走了。他亲手把手掌划在黄铜钟摆上，用自己的鲜血封死了那道齿轮机关锁。他知道那些人是冲着密钥来的，他这么做，是为了确保唯有我才能解开它。",
+      "emotion": "sorrow",
+      "stage_note": "Her aristocratic composure fractures for a brief second. A tear glimmers in the candlelight, throat tightening with grief.",
+      "speed": 0.92,
+      "temperature": 0.70
+    },
+    {
+      "index": 9,
+      "speaker": "Detective Vance (Actor A)",
+      "text": "Who are 'they', Evelyn? The Ministry of War? Foreign agents? You must give me a name before the Scotland Yard vanguard arrives at dawn.",
+      "translation": "‘那些人’究竟是谁，艾芙琳？是陆军部？还是敌国间谍？在破晓时分苏格兰场的后援骑警赶到之前，你必须给我一个确切的名字！",
+      "emotion": "intense",
+      "stage_note": "Gripping the edge of the desk, pleading yet authoritative.",
+      "speed": 1.05,
+      "temperature": 0.75
+    },
+    {
+      "index": 10,
+      "speaker": "Lady Evelyn (AI Co-Star)",
+      "text": "The Ministry itself is compromised, Julian! Your chief commissioner, Sir Arthur Pendelton... his signature is on the warrant for Father's arrest. They didn't want the ledger to protect England; they wanted to sell the naval routes to the Prussian syndicate.",
+      "translation": "陆军部本身就已经被渗透了，朱利安！你们警务总监阿瑟·彭德尔顿爵士……签署逮捕我父亲通缉令的手令上，签的正是他的大名！他们想要账本根本不是为了保卫英格兰，而是想把皇家海军的防务航线卖给普鲁士财阀！",
+      "emotion": "intense",
+      "stage_note": "Voice rises with desperate, ringing certainty. Stepping forward, eyes locked onto Vance's shocked expression.",
+      "speed": 1.08,
+      "temperature": 0.78
+    },
+    {
+      "index": 11,
+      "speaker": "Detective Vance (Actor A)",
+      "text": "Pendelton? That is high treason. If you're lying to save your own skin from the gallows, I will see you hang myself.",
+      "translation": "彭德尔顿总监？这可是叛国重罪！如果你是为了把自己从绞刑架上救下来而编造谎言，我会亲手送你上断头台。",
+      "emotion": "authoritative",
+      "stage_note": "Shock turns into cold, stern denial. A tremor of doubt ripples beneath his voice.",
+      "speed": 1.00,
+      "temperature": 0.65
+    },
+    {
+      "index": 12,
+      "speaker": "Lady Evelyn (AI Co-Star)",
+      "text": "Look at the bronze pocket watch in your waistcoat, Inspector. The one Pendelton handed you before you boarded the midnight express. Open the interior casing. Look at the serial engraving beneath the balance spring.",
+      "translation": "看看你马甲口袋里那块青铜怀表吧，督察。就是彭德尔顿总监在你登上这趟午夜特快列车前亲手塞给你的那块。打开它的内层底盖，看看游丝平衡摆轮下方铭刻的编号！",
+      "emotion": "whisper",
+      "stage_note": "Her voice drops to a chilling, razor-thin whisper. Pointing a slender, trembling finger at Vance's chest.",
+      "speed": 0.95,
+      "temperature": 0.65
+    },
+    {
+      "index": 13,
+      "speaker": "Detective Vance (Actor A)",
+      "text": "By God... 'Blackwood & Son, Imperial Cipher Division, Batch 09'. This watch was manufactured here. In this house.",
+      "translation": "上帝啊……‘布莱克伍德父子，帝国密码工坊，批号 09’。这块表是在这里制造的……就在这座庄园里！",
+      "emotion": "whisper",
+      "stage_note": "Fumbling with the brass casing, staring in horror as the engraved letters catch the candlelight.",
+      "speed": 0.90,
+      "temperature": 0.70
+    },
+    {
+      "index": 14,
+      "speaker": "Lady Evelyn (AI Co-Star)",
+      "text": "It was Father's personal watch. Pendelton took it from this very room three nights ago when he demanded the cipher. He sent you here not to solve a disappearance, Julian... but to eliminate me and recover the remaining cipher key.",
+      "translation": "那是家父随身佩戴的私人物品。三天前那个夜晚，彭德尔顿在这里逼索密码时亲手抢走的。他派你到这里来根本不是为了调查失踪案，朱利安……而是为了除掉我，夺走剩下的半把密钥！",
+      "emotion": "sorrow",
+      "stage_note": "Quiet, sorrowful devastation. Her gaze softens into pity as she watches his reality shatter.",
+      "speed": 0.95,
+      "temperature": 0.72
+    },
+    {
+      "index": 15,
+      "speaker": "Detective Vance (Actor A)",
+      "text": "I took an oath to the Queen and the law. I am no executioner, Evelyn. But outside... carriage wheels on the gravel. Two lanterns through the gale. Who is that?",
+      "translation": "我曾对着女王和律法立誓，艾芙琳，我绝不是刽子手！但是等等……外面碎石路上有马车车轮声！风暴中有两盏马灯的光亮！那是谁？",
+      "emotion": "intense",
+      "stage_note": "Dashing to the curtain, parting the heavy velvet. Lightning flashes illuminate horsemen at the front gates.",
+      "speed": 1.06,
+      "temperature": 0.78
+    },
+    {
+      "index": 16,
+      "speaker": "Lady Evelyn (AI Co-Star)",
+      "text": "They didn't trust you to finish the job alone. Pendelton's enforcers are here. Once they breach the foyer, neither of us leaves Northumberland alive.",
+      "translation": "他们根本就不信任你能单独解决这件事。彭德尔顿的私兵杀手到了！一旦他们冲破门厅，我们两个谁也休想活着走出这片荒原！",
+      "emotion": "intense",
+      "stage_note": "Rushing across the room, seizing an ornate bronze key hanging behind the ancestral portrait.",
+      "speed": 1.08,
+      "temperature": 0.80
+    },
+    {
+      "index": 17,
+      "speaker": "Detective Vance (Actor A)",
+      "text": "Then where is the escape route? You said the whole manor is an intricate clockwork machine. How do we open the lower vaults?",
+      "translation": "那逃生密道在哪里？你刚才说整座庄园是一部精密的齿轮机关，我们到底该如何打开地下密室？！",
+      "emotion": "intense",
+      "stage_note": "Drawing his service revolver, chambering a round with a sharp metallic click.",
+      "speed": 1.08,
+      "temperature": 0.82
+    },
+    {
+      "index": 18,
+      "speaker": "Lady Evelyn (AI Co-Star)",
+      "text": "Turn the hands of the grandfather clock to three minutes past twelve. But hear me, Vance: the secret passage leads directly to the moor tunnels. Once we step through that threshold, you are no longer a detective... you are an exile.",
+      "translation": "把那座祖父钟的指针拨到午夜十二点过三分！但听清楚了，万斯：这道暗门直通荒原深处的地下坑道，一旦跨过门槛，你就再也不是苏格兰场的督察了……你将成为帝国的亡命之徒！",
+      "emotion": "authoritative",
+      "stage_note": "Eyes ablaze with fierce resolve and sovereign power. Placing her cold hand directly over his revolver hand.",
+      "speed": 1.02,
+      "temperature": 0.75
+    },
+    {
+      "index": 19,
+      "speaker": "Detective Vance (Actor A)",
+      "text": "Better an exile with an untainted conscience than a commissioner with blood on his ledger. The clock is set. Let them come.",
+      "translation": "做一个良心未泯的亡命之徒，也胜过做一个双手沾满鲜血的警务总监！钟表已经拨好。让他们来吧！",
+      "emotion": "authoritative",
+      "stage_note": "Grasping the heavy clock weights; deep mechanical rumbling vibrates the floor beneath their feet.",
+      "speed": 1.04,
+      "temperature": 0.70
+    },
+    {
+      "index": 20,
+      "speaker": "Lady Evelyn (AI Co-Star)",
+      "text": "Hold your breath, Julian. The cipher dies with this manor tonight... but the truth lives with us.",
+      "translation": "屏住呼吸，朱利安。今夜，密码将与这座庄园一同毁灭……但真相，将与我们同生。",
+      "emotion": "whisper",
+      "stage_note": "The stone hearth slides backward into darkness. She pulls him through the threshold as the front doors crash open above.",
+      "speed": 0.92,
+      "temperature": 0.65
+    }
+  ]
+}

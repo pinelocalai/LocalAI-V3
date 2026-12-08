@@ -1,0 +1,91 @@
+{
+  "script_id": "restaurant_scene_xiaotian_yaoyao",
+  "title": "A Table for Two: Confidential Bistro Rehearsal",
+  "description": "Cinematic confidential rehearsal scene featuring Xiaotian and Yaoyao under verified biometric informed consent.",
+  "characters": [
+    "Xiaotian",
+    "Yaoyao"
+  ],
+  "lines": [
+    {
+      "index": 1,
+      "speaker": "Xiaotian",
+      "text": "Good evening, Yaoyao. I reserved this corner table because what we need to discuss cannot leave this room.",
+      "translation": "晚上好，瑶瑶。我特意订了这个角落的位置，因为我们今晚要谈的事情绝不能传出这个房间。",
+      "emotion": "neutral",
+      "stage_note": "Calm, welcoming, but setting a serious confidential tone.",
+      "speed": 1.0,
+      "temperature": 0.65
+    },
+    {
+      "index": 2,
+      "speaker": "Yaoyao",
+      "text": "Keep your voice down, Xiaotian. Look at the entrance—someone followed you across the bridge.",
+      "translation": "小天，声音放低点。看看门口——有人跟着你穿过了大桥。",
+      "emotion": "whisper",
+      "stage_note": "Hushed urgency, leaning forward across the table.",
+      "speed": 0.95,
+      "temperature": 0.70
+    },
+    {
+      "index": 3,
+      "speaker": "Xiaotian",
+      "text": "Let them watch! They have no jurisdiction over this project, and they know it!",
+      "translation": "让他们看去吧！他们对这个项目根本没有管辖权，他们心知肚明！",
+      "emotion": "intense",
+      "stage_note": "Firm, passionate conviction, eyes locked with resolve.",
+      "speed": 1.05,
+      "temperature": 0.80
+    },
+    {
+      "index": 4,
+      "speaker": "Yaoyao",
+      "text": "I am just tired of looking over our shoulders every single day. We sacrificed everything for this.",
+      "translation": "我只是厌倦了每天都提心吊胆、瞻前顾后。为了这一切，我们已经付出了全部。",
+      "emotion": "sorrow",
+      "stage_note": "Vulnerable, emotional sigh, subtle melancholic resonance.",
+      "speed": 0.92,
+      "temperature": 0.65
+    },
+    {
+      "index": 5,
+      "speaker": "Xiaotian",
+      "text": "Listen to me: the biometric consent protocols are signed, the weights are isolated, and no one can take our voice away.",
+      "translation": "听我说：生物特征知情授权协议已经签署完毕，模型权重完全物理隔离，没有任何人能夺走我们的声音。",
+      "emotion": "authoritative",
+      "stage_note": "Commanding, resolute reassurance, definitive finality.",
+      "speed": 1.0,
+      "temperature": 0.65
+    },
+    {
+      "index": 6,
+      "speaker": "Yaoyao",
+      "text": "Are you absolutely certain? If the cryptographic gate fails, our raw vocal identity will be compromised forever.",
+      "translation": "你真的百分之百确定吗？如果密码学声纹门控失效，我们原始的声纹身份将永远面临泄露。",
+      "emotion": "whisper",
+      "stage_note": "Fragile tone, checking for absolute technological certainty.",
+      "speed": 0.95,
+      "temperature": 0.70
+    },
+    {
+      "index": 7,
+      "speaker": "Xiaotian",
+      "text": "The Dual-Factor gate intercepts every unauthorized acoustic signature in less than one-tenth of a millisecond.",
+      "translation": "双重生物声纹安检门会在不到十分之一毫秒内拦截任何未经授权的声音特征。",
+      "emotion": "neutral",
+      "stage_note": "Technical confidence, steady eye contact.",
+      "speed": 1.0,
+      "temperature": 0.65
+    },
+    {
+      "index": 8,
+      "speaker": "Yaoyao",
+      "text": "Then tonight we celebrate. To our art, to our rights, and to our future.",
+      "translation": "那么今晚让我们举杯庆祝。敬我们的艺术，敬我们的权利，敬我们的未来。",
+      "emotion": "neutral",
+      "stage_note": "Warm relief, gentle smile, raising the wine glass.",
+      "speed": 0.98,
+      "temperature": 0.68
+    }
+  ]
+}

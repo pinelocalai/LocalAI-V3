@@ -1,0 +1,151 @@
+{
+  "script_id": "shakespeare_sonnet_18",
+  "title": "Shakespeare Sonnet 18 (Shall I compare thee...)",
+  "description": "The ultimate romantic sonnet: alternating rehearsal duet across 14 lines.",
+  "characters": [
+    "Actor A (You)",
+    "Actor B (AI Co-Star)"
+  ],
+  "lines": [
+    {
+      "index": 1,
+      "speaker": "Actor A (You)",
+      "text": "Shall I compare thee to a summer's day?",
+      "translation": "我能否将你比作一个夏日？",
+      "emotion": "whisper",
+      "stage_note": "Gentle, poetic inquiry with soft vocal attack.",
+      "speed": 0.92,
+      "temperature": 0.6
+    },
+    {
+      "index": 2,
+      "speaker": "Actor B (AI Co-Star)",
+      "text": "Thou art more lovely and more temperate:",
+      "translation": "你却更加可爱，更加温婉：",
+      "emotion": "neutral",
+      "stage_note": "Warm, admiring, deliberate and affectionate.",
+      "speed": 0.96,
+      "temperature": 0.68
+    },
+    {
+      "index": 3,
+      "speaker": "Actor A (You)",
+      "text": "Rough winds do shake the darling buds of May,",
+      "translation": "狂风撕扯着五月娇嫩的蓓蕾，",
+      "emotion": "intense",
+      "stage_note": "Vivid conflict, punchy rhythm on 'Rough winds'.",
+      "speed": 1.04,
+      "temperature": 0.8
+    },
+    {
+      "index": 4,
+      "speaker": "Actor B (AI Co-Star)",
+      "text": "And summer's lease hath all too short a date:",
+      "translation": "而夏日的租约又未免太过短暂：",
+      "emotion": "sorrow",
+      "stage_note": "Melancholic sigh, acknowledging the transience of beauty.",
+      "speed": 0.88,
+      "temperature": 0.7
+    },
+    {
+      "index": 5,
+      "speaker": "Actor A (You)",
+      "text": "Sometime too hot the eye of heaven shines,",
+      "translation": "有时候苍天的明眸照得太炽烈，",
+      "emotion": "authoritative",
+      "stage_note": "Grand, elevated presence on 'eye of heaven'.",
+      "speed": 0.98,
+      "temperature": 0.62
+    },
+    {
+      "index": 6,
+      "speaker": "Actor B (AI Co-Star)",
+      "text": "And often is his gold complexion dimm'd;",
+      "translation": "而金黄的面容又常常蒙上阴霾；",
+      "emotion": "sorrow",
+      "stage_note": "Softening tone, trailing off on 'dimm'd'.",
+      "speed": 0.9,
+      "temperature": 0.72
+    },
+    {
+      "index": 7,
+      "speaker": "Actor A (You)",
+      "text": "And every fair from fair sometime declines,",
+      "translation": "世间一切华美终将褪色凋零，",
+      "emotion": "sorrow",
+      "stage_note": "Philosophical sadness, deliberate cadence.",
+      "speed": 0.88,
+      "temperature": 0.75
+    },
+    {
+      "index": 8,
+      "speaker": "Actor B (AI Co-Star)",
+      "text": "By chance or nature's changing course untrimm'd;",
+      "translation": "或遭逢不测，或任自然之变剥蚀；",
+      "emotion": "neutral",
+      "stage_note": "Steady, rhythmic and reflective.",
+      "speed": 0.95,
+      "temperature": 0.65
+    },
+    {
+      "index": 9,
+      "speaker": "Actor A (You)",
+      "text": "But thy eternal summer shall not fade",
+      "translation": "但你永恒的夏日将永不消逝，",
+      "emotion": "intense",
+      "stage_note": "Dramatic turn! Resounding conviction on 'But thy eternal summer'.",
+      "speed": 1.02,
+      "temperature": 0.78
+    },
+    {
+      "index": 10,
+      "speaker": "Actor B (AI Co-Star)",
+      "text": "Nor lose possession of that fair thou ow'st;",
+      "translation": "也绝不丧失你所拥有的娇美；",
+      "emotion": "authoritative",
+      "stage_note": "Firm, proud declaration of ownership.",
+      "speed": 0.95,
+      "temperature": 0.62
+    },
+    {
+      "index": 11,
+      "speaker": "Actor A (You)",
+      "text": "Nor shall death brag thou wand'rest in his shade,",
+      "translation": "死神亦不敢夸口你流连于其幽影之下，",
+      "emotion": "intense",
+      "stage_note": "Defiant challenge against mortality.",
+      "speed": 1.05,
+      "temperature": 0.82
+    },
+    {
+      "index": 12,
+      "speaker": "Actor B (AI Co-Star)",
+      "text": "When in eternal lines to time thou grow'st:",
+      "translation": "当你在永恒的诗行中与时间一同滋长：",
+      "emotion": "whisper",
+      "stage_note": "Reverent, intimate, immortal tone.",
+      "speed": 0.9,
+      "temperature": 0.58
+    },
+    {
+      "index": 13,
+      "speaker": "Actor A (You)",
+      "text": "So long as men can breathe or eyes can see,",
+      "translation": "只要人类尚能呼吸，双眼尚能凝视，",
+      "emotion": "authoritative",
+      "stage_note": "Sweeping monumental opening of the closing couplet.",
+      "speed": 0.96,
+      "temperature": 0.64
+    },
+    {
+      "index": 14,
+      "speaker": "Actor B (AI Co-Star)",
+      "text": "So long lives this and this gives life to thee.",
+      "translation": "这诗篇就将永存，并赋予你永恒的生命。",
+      "emotion": "whisper",
+      "stage_note": "Tender, eternal, conclusive vow.",
+      "speed": 0.9,
+      "temperature": 0.55
+    }
+  ]
+}

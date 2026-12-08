@@ -1,0 +1,71 @@
+{
+  "script_id": "romeo_and_juliet_act2_scene2",
+  "title": "Romeo & Juliet (Act II, Scene 2: Balcony Scene)",
+  "description": "Classic dramatic scene rehearsal between Romeo and Juliet.",
+  "characters": [
+    "Romeo (Actor A)",
+    "Juliet (AI Co-Star)"
+  ],
+  "lines": [
+    {
+      "index": 1,
+      "speaker": "Romeo (Actor A)",
+      "text": "Lady, by yonder blessed moon I vow,",
+      "translation": "夫人，我凭着那顶上的皎洁明月起誓，",
+      "emotion": "whisper",
+      "stage_note": "Tender and reverent.",
+      "speed": 0.92,
+      "temperature": 0.65
+    },
+    {
+      "index": 2,
+      "speaker": "Juliet (AI Co-Star)",
+      "text": "O, swear not by the moon, the inconstant moon,",
+      "translation": "啊，不要指着月亮起誓，那变化无常的月亮，",
+      "emotion": "intense",
+      "stage_note": "Urgent, cautionary yet deeply romantic.",
+      "speed": 1.02,
+      "temperature": 0.75
+    },
+    {
+      "index": 3,
+      "speaker": "Romeo (Actor A)",
+      "text": "What shall I swear by?",
+      "translation": "那我凭什么起誓呢？",
+      "emotion": "neutral",
+      "stage_note": "Pleading, earnest inquiry.",
+      "speed": 0.98,
+      "temperature": 0.68
+    },
+    {
+      "index": 4,
+      "speaker": "Juliet (AI Co-Star)",
+      "text": "Do not swear at all; or, if thou wilt, swear by thy gracious self.",
+      "translation": "什么都不要指着起誓；或者，凭着你那优美的自身起誓。",
+      "emotion": "authoritative",
+      "stage_note": "Decisive yet deeply affectionate.",
+      "speed": 0.95,
+      "temperature": 0.6
+    },
+    {
+      "index": 5,
+      "speaker": "Romeo (Actor A)",
+      "text": "If my heart's dear love—",
+      "translation": "要是我的心上那亲爱的爱人——",
+      "emotion": "sorrow",
+      "stage_note": "Passionate hesitation.",
+      "speed": 0.9,
+      "temperature": 0.7
+    },
+    {
+      "index": 6,
+      "speaker": "Juliet (AI Co-Star)",
+      "text": "Well, do not swear. Although I joy in thee, I have no joy of this contract to-night.",
+      "translation": "好吧，不要起誓。虽然因你而欣喜，我今晚却不觉这约誓带来欢欣。",
+      "emotion": "sorrow",
+      "stage_note": "Melancholy prescience of danger.",
+      "speed": 0.88,
+      "temperature": 0.72
+    }
+  ]
+}

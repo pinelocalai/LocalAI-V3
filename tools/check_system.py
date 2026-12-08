@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import importlib.util
 import platform
@@ -44,17 +44,22 @@ def check_project_files() -> None:
 
     required_files = [
         "main.py",
+        "mcp_server.py",
         "config.py",
         "requirements.txt",
         "core/model_runtime.py",
         "core/gemma_chat.py",
+        "core/agent_runner.py",
+        "core/chat_router.py",
+        "core/mcp_server.py",
         "core/xtts_fast.py",
+        "core/f5_tts_fast.py",
         "core/asr.py",
         "core/rag_store.py",
-        "core/web_knowledge.py",
+        "core/security/consent_guard.py",
         "ui/main_window.py",
         "tools/build_rag_index.py",
-        "tools/web_search_to_rag.py",
+        "tools/download_models.py",
     ]
 
     for relative_path in required_files:
@@ -75,6 +80,8 @@ def check_directories() -> None:
         "tools",
         "data",
         "data/knowledge",
+        "data/voices",
+        "data/scripts",
         "models",
     ]
 
@@ -90,24 +97,16 @@ def check_directories() -> None:
 def check_models() -> None:
     print("\n=== Model Files ===")
 
-    model_paths = [
-        "models/google_gemma-4-E4B-it-Q5_K_M.gguf",
-        "models/qwen_vl/Qwen2.5-VL-3B-Instruct-Q4_K_M.gguf",
-        "models/qwen_vl/mmproj-Qwen2.5-VL-3B-Instruct-f16.gguf",
-    ]
+    models_dir = ROOT_DIR / "models"
+    gguf_files = list(models_dir.glob("*.gguf")) if models_dir.exists() else []
 
-    for relative_path in model_paths:
-        path = ROOT_DIR / relative_path
-
-        if path.exists():
+    if gguf_files:
+        for path in gguf_files:
             size_gb = path.stat().st_size / (1024 ** 3)
-            ok(f"Found {relative_path} ({size_gb:.2f} GB)")
-        else:
-            missing(f"Missing {relative_path}")
-
-    print("")
-    info("Model files are not included in GitHub.")
-    info("Users must download models manually and place them in the paths above.")
+            ok(f"Found models/{path.name} ({size_gb:.2f} GB)")
+    else:
+        missing("No .gguf model found in models/")
+        info("Run: python tools/download_models.py to download llama-3.2-3b-instruct-q4_k_m.gguf automatically.")
 
 
 def check_runtime_data() -> None:
@@ -120,6 +119,11 @@ def check_runtime_data() -> None:
     else:
         warn("Missing data/reference.wav")
         info("XTTS voice cloning needs a clean reference.wav file.")
+
+    voices_dir = ROOT_DIR / "data" / "voices"
+    if voices_dir.exists():
+        wavs = list(voices_dir.glob("*.wav"))
+        ok(f"Found {len(wavs)} studio character voice preset(s) in data/voices/")
 
     rag_index_path = ROOT_DIR / "data" / "rag" / "rag_index.pkl"
 
@@ -187,43 +191,21 @@ def check_cuda() -> None:
                 info(f"GPU {index}: {name} | VRAM: {vram_gb:.2f} GB")
 
                 if vram_gb >= 7.5:
-                    ok("This GPU is suitable for Standard Mode.")
+                    ok("This GPU is suitable for Standard 8 GB Edge Mode.")
                 elif vram_gb >= 6:
-                    warn("This GPU can run Minimum Mode. Vision and long XTTS may be limited.")
-                elif vram_gb >= 4:
-                    warn("This GPU should use Lite Mode. Disable vision and heavy settings.")
+                    warn("This GPU can run Minimum Mode.")
                 else:
-                    warn("VRAM is very limited for this project.")
+                    warn("VRAM is limited for concurrent LLM + TTS execution.")
         else:
-            warn("CUDA is not available.")
-            info("CPU-only mode is not recommended for the full voice assistant pipeline.")
+            warn("CUDA is not available. CPU fallback will be slower.")
 
     except Exception as exc:
         warn(f"CUDA check failed: {exc}")
 
 
-def print_next_steps() -> None:
-    print("\n=== Suggested Next Steps ===")
-    print("1. If dependencies are missing, run:")
-    print("   .\\.venv\\Scripts\\python.exe -m pip install -r requirements.txt")
-    print("")
-    print("2. If model files are missing, download them and place them in:")
-    print("   models/")
-    print("   models/qwen_vl/")
-    print("")
-    print("3. If reference.wav is missing, prepare a clean 7-12 second WAV file:")
-    print("   data/reference.wav")
-    print("")
-    print("4. If RAG index is missing, run:")
-    print("   .\\.venv\\Scripts\\python.exe .\\tools\\build_rag_index.py")
-    print("")
-    print("5. To start LocalAI_V3, run:")
-    print("   .\\.venv\\Scripts\\python.exe .\\main.py")
-
-
 def main() -> int:
-    print("LocalAI_V3 System Check")
-    print("=======================")
+    print("VoiceStudio-Edge (LocalAI_V3) System Check")
+    print("==========================================")
     info(f"Project root: {ROOT_DIR}")
     info(f"Operating system: {platform.platform()}")
 
@@ -234,7 +216,6 @@ def main() -> int:
     check_runtime_data()
     check_dependencies()
     check_cuda()
-    print_next_steps()
 
     print("\nSystem check completed.")
     return 0

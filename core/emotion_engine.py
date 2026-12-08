@@ -1,7 +1,50 @@
+"""
+Dialogue Prosody & Acoustic Formatter for LocalStudio.
+
+Provides:
+1. Punctuation and prosody sanitization (smoothing commas, pauses, preventing audio stutter).
+2. Constant studio-grade acoustic parameters (stable speed 1.0x, smooth temperature 0.65).
+3. Single clean reference voice mapping without noisy emotion variations.
+"""
+
 from __future__ import annotations
 
-from dataclasses import dataclass, asdict
+import re
+from dataclasses import asdict, dataclass
+from pathlib import Path
 from typing import Any
+
+
+@dataclass
+class CinematicEmotionProfile:
+    key: str
+    display_name: str
+    description: str
+    reference_filename: str
+    speed: float
+    temperature: float
+    pitch_semitones: float
+    stage_instruction: str
+
+
+# Single standard studio acoustic profile: stable, clean, no pitch or speed jitter
+STUDIO_PROFILE = CinematicEmotionProfile(
+    key="standard",
+    display_name="Standard (Studio Master)",
+    description="Studio-grade reference voice with pristine conversational prosody.",
+    reference_filename="reference.wav",
+    speed=1.00,
+    temperature=0.65,
+    pitch_semitones=0.0,
+    stage_instruction="Deliver dialogue directly and naturally.",
+)
+
+CINEMATIC_EMOTIONS: dict[str, CinematicEmotionProfile] = {
+    "standard": STUDIO_PROFILE,
+    "neutral": STUDIO_PROFILE,
+}
+
+EMOTION_PROFILES = CINEMATIC_EMOTIONS
 
 
 @dataclass
@@ -14,154 +57,182 @@ class EmotionState:
     confidence: float = 0.75
 
     def clamp(self) -> None:
-        for key, value in asdict(self).items():
-            fixed = max(0.0, min(1.0, float(value)))
-            setattr(self, key, fixed)
+        pass
 
     def to_dict(self) -> dict[str, float]:
-        self.clamp()
         return asdict(self)
 
 
 class EmotionEngine:
     """
-    Lightweight affective interaction layer.
-
-    This does not claim the model has real emotion.
-    It only controls response tone and interaction style.
+    Dialogue Prosody and Acoustic Engine.
+    Enforces clean single-reference speech without noisy emotion artifacts.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, default_mode: str = "standard") -> None:
         self.state = EmotionState()
+        self.current_emotion_key = "standard"
+        self.active_runtime_emotion = "standard"
+        self.active_speaker_override: Path | None = None
 
     def reset(self) -> None:
         self.state = EmotionState()
+        self.current_emotion_key = "standard"
+        self.active_runtime_emotion = "standard"
+        self.active_speaker_override = None
+
+    def set_speaker_override(self, speaker_path: Path | str | None) -> None:
+        self.active_speaker_override = Path(speaker_path) if speaker_path else None
+
+    def set_emotion(self, emotion_key: str) -> None:
+        self.current_emotion_key = "standard"
+        self.active_runtime_emotion = "standard"
+
+    def get_emotion_key(self) -> str:
+        return "standard"
+
+    def parse_and_strip_emotion_tags(self, text: str) -> tuple[str, str]:
+        """
+        Strips any brackets or meta-tags from dialogue without altering vocal timbre.
+        Always returns standard neutral acoustic profile.
+        """
+        raw_text = str(text or "").strip()
+
+        # Remove bracketed tags like [INTENSE], [WHISPER], [SOLEMN], etc. anywhere
+        clean_text = re.sub(r"\[[^\]]*\]", " ", raw_text)
+        # Remove parenthetical notes and stage directions anywhere
+        clean_text = re.sub(r"\([^)]*\)", " ", clean_text)
+        # Remove asterisk action notes (*smiles*, *sighs*) anywhere
+        clean_text = re.sub(r"\*[^*]*\*", " ", clean_text)
+
+        return clean_text.strip(), "standard"
+
+    def format_dialogue_prosody(self, text: str) -> str:
+        """
+        Formats text for fluid, natural speech synthesis without stutter or audio artifacts:
+        - Eliminates ellipses (... or ……) without leaving hanging commas
+        - Preserves compound word hyphens (twenty-one, well-known) while converting em-dashes
+        - Strips bracketed/parenthetical stage notes anywhere
+        - Ensures clean final terminal punctuation
+        """
+        text = str(text or "").strip()
+        if not text:
+            return ""
+
+        # Remove stage directions and notes anywhere
+        text = re.sub(r"\([^)]*\)", " ", text)
+        text = re.sub(r"\[[^\]]*\]", " ", text)
+        text = re.sub(r"\*[^*]*\*", " ", text)
+
+        # Remove symbols that trigger speech glitches or clicks
+        text = re.sub(r"[~～^#`_]+", " ", text)
+
+        # Convert ellipses: end of line -> period; middle -> comma
+        text = re.sub(r"(?:\.{2,}|…+)\s*$", ". ", text)
+        text = re.sub(r"(?:\.{2,}|…+)", ", ", text)
+
+        # Convert em dashes / spaced hyphens into natural pauses (preserve compound hyphens like well-known)
+        text = re.sub(r"(?:——|—|--+|\s-\s)", ", ", text)
+
+        # Semicolons & colons to commas
+        text = re.sub(r"[;；:：]", ", ", text)
+
+        # Collapse duplicate and conflicting punctuation
+        text = re.sub(r"[,，]\s*[,，]+", ", ", text)
+        text = re.sub(r"[,，]\s*[.。!?！？]+", ". ", text)
+        text = re.sub(r"[.。!?！？]+\s*[,，]+", ". ", text)
+        text = re.sub(r"[.。]{2,}", ".", text)
+        text = re.sub(r"[!！]{2,}", "!", text)
+        text = re.sub(r"[?？]{2,}", "?", text)
+
+        # Prevent choppy micro-pauses: remove second comma if separated by only 1 short word (<8 chars)
+        text = re.sub(r",\s*(\b\w{1,7}\b)\s*,", r" \1,", text)
+
+        # Remove stray punctuation at start
+        text = re.sub(r"^[,\s;:\-—]+", "", text)
+        # Ensure it does not end with dangling comma/semicolon/dash
+        text = re.sub(r"[,;:\-—\s]+$", "", text)
+        text = re.sub(r"[.。]{2,}", ".", text)
+
+        text = re.sub(r"\s+", " ", text).strip()
+
+        # If text has speech but no ending punctuation, add a period for natural cadence
+        if text and text[-1] not in ".!?。！？":
+            text += "."
+
+        return text
+
+    def get_acoustic_profile(self, root_dir: Path, emotion_key: str | None = None) -> dict[str, Any]:
+        """
+        Retrieves the constant studio-standard acoustic parameters and active speaker WAV.
+        Guarantees 100% stable speed (1.0x) and temperature (0.65) without noise or pitch jumps.
+        """
+        base_ref = Path(root_dir) / "data" / "reference.wav"
+
+        if self.active_speaker_override and Path(self.active_speaker_override).exists():
+            target_wav = Path(self.active_speaker_override)
+        else:
+            target_wav = base_ref
+
+        return {
+            "emotion_key": "standard",
+            "display_name": "Studio Master",
+            "speaker_wav": target_wav,
+            "speed": 1.00,
+            "temperature": 0.65,
+            "pitch_semitones": 0.0,
+            "description": "Standard clean single-reference voice.",
+        }
 
     def update_from_user_text(self, text: str) -> None:
-        text = str(text or "")
-        lower = text.lower()
-
-        # Debug / error situation: become more careful and patient.
-        error_words = [
-            "error",
-            "traceback",
-            "exception",
-            "failed",
-            "报错",
-            "錯",
-            "错误",
-            "失败",
-            "不能用",
-            "坏了",
-            "找不到",
-        ]
-
-        if any(word in lower or word in text for word in error_words):
-            self._add("patience", 0.08)
-            self._add("precision", 0.08)
-            self._add("confidence", 0.03)
-            self._add("warmth", 0.03)
-            self._add("playfulness", -0.04)
-
-        # Success / excitement: become more energetic and playful.
-        success_words = [
-            "成功",
-            "牛逼",
-            "快",
-            "完美",
-            "可以了",
-            "不错",
-            "不錯",
-            "works",
-            "great",
-            "nice",
-            "perfect",
-            "fast",
-        ]
-
-        if any(word in lower or word in text for word in success_words):
-            self._add("energy", 0.08)
-            self._add("playfulness", 0.06)
-            self._add("warmth", 0.04)
-            self._add("confidence", 0.04)
-
-        # Academic / thesis mode signal.
-        study_words = [
-            "论文",
-            "thesis",
-            "dissertation",
-            "harvard",
-            "benchmark",
-            "evaluation",
-            "methodology",
-            "architecture",
-            "rag",
-        ]
-
-        if any(word in lower or word in text for word in study_words):
-            self._add("precision", 0.06)
-            self._add("confidence", 0.04)
-            self._add("playfulness", -0.03)
-
-        # User wants code or direct implementation.
-        code_words = [
-            "代码",
-            "完整代码",
-            "script",
-            "python",
-            "powershell",
-            "debug",
-            "实现",
-            "開搞",
-            "开搞",
-        ]
-
-        if any(word in lower or word in text for word in code_words):
-            self._add("precision", 0.07)
-            self._add("confidence", 0.04)
-            self._add("energy", 0.03)
-
-        self.state.clamp()
+        """No-op: Voice timbre remains pure to the character reference."""
+        pass
 
     def style_prompt(self) -> str:
-        s = self.state.to_dict()
-
-        return f"""
-Current emotional interaction style:
-- warmth: {s["warmth"]:.2f}
-- energy: {s["energy"]:.2f}
-- patience: {s["patience"]:.2f}
-- precision: {s["precision"]:.2f}
-- playfulness: {s["playfulness"]:.2f}
-- confidence: {s["confidence"]:.2f}
-
-Use these values only to adjust tone:
-- Higher warmth means more supportive wording.
-- Higher precision means more exact and practical answers.
-- Higher patience means calmer debugging and clearer steps.
-- Higher playfulness means lightly cute phrasing.
-- Higher energy means more active and encouraging tone.
-
-Do not say these numbers unless the user asks.
-Do not claim to have real feelings.
-""".strip()
+        """No-op: Prompt remains uncluttered by emotion tags."""
+        return ""
 
     def summary_text(self) -> str:
-        s = self.state.to_dict()
-
-        return (
-            f"warmth={s['warmth']:.2f}, "
-            f"energy={s['energy']:.2f}, "
-            f"patience={s['patience']:.2f}, "
-            f"precision={s['precision']:.2f}, "
-            f"playfulness={s['playfulness']:.2f}, "
-            f"confidence={s['confidence']:.2f}"
-        )
+        return "Mode=Studio Master | Spd=1.00x | Temp=0.65"
 
     def to_json_data(self) -> dict[str, Any]:
-        return self.state.to_dict()
+        return {
+            "mode": "standard",
+            "active_emotion": "standard",
+            "state": self.state.to_dict(),
+        }
 
-    def _add(self, key: str, delta: float) -> None:
-        current = float(getattr(self.state, key))
-        setattr(self.state, key, current + float(delta))
-        self.state.clamp()
+
+def safe_normalize_audio(audio, peak: float = 0.90):
+    import numpy as np
+    max_val = float(np.max(np.abs(audio)))
+    if max_val > 1e-5:
+        return audio * (peak / max_val)
+    return audio
+
+
+def generate_emotional_profiles_from_reference(
+    reference_wav_path: Path,
+    output_voices_dir: Path,
+) -> dict[str, Path]:
+    """
+    Deprecated / No-op: Returns only the original clean reference WAV.
+    Prevents synthetic pitch shifting and noisy fake takes.
+    """
+    ref_p = Path(reference_wav_path)
+    return {"standard": ref_p, "neutral": ref_p}
+
+
+_default_engine = EmotionEngine()
+
+
+def parse_and_strip_emotion_tags(text: str) -> tuple[str, str]:
+    return _default_engine.parse_and_strip_emotion_tags(text)
+
+
+def format_dialogue_prosody(text: str) -> str:
+    return _default_engine.format_dialogue_prosody(text)
+
+
+def get_acoustic_profile(root_dir: Path, emotion_key: str | None = None) -> dict[str, Any]:
+    return _default_engine.get_acoustic_profile(root_dir, emotion_key)

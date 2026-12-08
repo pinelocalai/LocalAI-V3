@@ -315,6 +315,27 @@ class MemoryStore:
         personality_mode: str,
         emotion_summary: str,
     ) -> None:
+        """Update memory and immediately flush to disk (legacy behaviour)."""
+        self.update_from_interaction_deferred(
+            user_text=user_text,
+            assistant_text=assistant_text,
+            personality_mode=personality_mode,
+            emotion_summary=emotion_summary,
+            flush=True,
+        )
+
+    def update_from_interaction_deferred(
+        self,
+        user_text: str,
+        assistant_text: str,
+        personality_mode: str,
+        emotion_summary: str,
+        flush: bool = False,
+    ) -> None:
+        """
+        Update in-memory stats and recent events.
+        Only writes to disk when flush=True (lazy-batch mode).
+        """
         user_text = str(user_text or "").strip()
         assistant_text = str(assistant_text or "").strip()
 
@@ -325,10 +346,32 @@ class MemoryStore:
         self.data.interaction_stats["last_emotion_summary"] = str(emotion_summary)
 
         summary = self._make_interaction_summary(user_text, assistant_text)
-        self.add_event("conversation", summary)
+        # Append event without auto-saving (we control flushing externally)
+        self._append_event_no_save("conversation", summary)
 
         self._auto_learn_lightweight(user_text)
 
+        if flush:
+            self.save()
+
+    def _append_event_no_save(self, label: str, content: str, max_events: int = 30) -> None:
+        """Append an event to memory without triggering a disk write."""
+        label = str(label or "event").strip()
+        content = str(content or "").strip()
+        if not content:
+            return
+        import time as _time
+        event = {
+            "time": _time.strftime("%Y-%m-%d %H:%M:%S"),
+            "label": label,
+            "content": content[:500],
+        }
+        self.data.recent_events.append(event)
+        if len(self.data.recent_events) > max_events:
+            self.data.recent_events = self.data.recent_events[-max_events:]
+
+    def flush(self) -> None:
+        """Force flush all in-memory state to disk immediately."""
         self.save()
 
     def _make_interaction_summary(self, user_text: str, assistant_text: str) -> str:

@@ -12,6 +12,7 @@ env/
 # Large model files
 models/*
 !models/.gitkeep
+!models/anti_clone_xtts_probe.npz
 !models/qwen_vl/
 models/qwen_vl/*
 !models/qwen_vl/.gitkeep

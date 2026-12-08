@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use VoiceStudio-Edge in your research or production workflow, please cite it using the metadata below."
+title: "VoiceStudio-Edge: An Air-Gapped, Edge-Native Autonomous Voice Agent for Confidential Film ADR Dubbing on 8 GB GPUs"
+type: software
+authors:
+  - family-names: Huang
+    given-names: Xiaotian
+    affiliation: "School of Computing and Digital Media, London Metropolitan University"
+repository-code: "https://huggingface.co/pine66666/voicestudio-agent"
+url: "https://huggingface.co/pine66666/voicestudio-agent"
+license: MIT
+version: 1.0.0
+date-released: 2026-12-07
+keywords:
+  - voice-agent
+  - edge-ai
+  - air-gapped
+  - text-to-speech
+  - xtts-v2
+  - gguf
+  - anti-cloning
+  - watermarking
+  - model-context-protocol

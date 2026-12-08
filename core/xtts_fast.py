@@ -4,7 +4,9 @@ import gc
 import importlib.util
 import os
 import re
+import stat
 import sys
+import threading
 import time
 import unicodedata
 from pathlib import Path
@@ -182,9 +184,35 @@ class XTTSFast:
 
         self.tts = None
         self.sample_rate = 24000
+        self._conditioning_cache: dict[str, tuple[float, Any, Any]] = {}
+        self._cancel_playback = threading.Event()
 
         self.data_dir.mkdir(parents=True, exist_ok=True)
         self.temp_dir.mkdir(parents=True, exist_ok=True)
+
+    # XTTS-v2 physical limits (config.json): gpt_max_audio_tokens=605.
+    # One audio token = gpt_code_stride_len (1024 samples) @ 22050 Hz ≈ 46.4 ms,
+    # so 605 tokens ≈ 28 s per call. Keep 5 tokens for the stop token.
+    MAX_AUDIO_TOKENS = 600
+    MIN_AUDIO_TOKENS = 40          # ≈ 1.9 s: enough for a single short phrase
+    TOKENS_PER_LATIN_CHAR = 3.0    # ≈ 0.139 s/char -> tolerates slow dramatic delivery (~7 chars/s; normal ≈ 15)
+    TOKENS_PER_CJK_CHAR = 7.0      # ≈ 0.325 s/char -> Chinese normally runs at ~4-5 chars/s
+
+    @classmethod
+    def _audio_token_budget(cls, text: str) -> int:
+        """
+        Upper bound on generated audio tokens for one XTTS call.
+
+        Generous enough that natural (even slow, dramatic) delivery is never cut
+        off, but tight enough that if the GPT decoder fails to emit its stop
+        token it cannot keep "talking" into babble / high-pitched noise for
+        seconds after the text is finished.
+        """
+        text = str(text or "")
+        cjk = sum(1 for ch in text if 0x4E00 <= ord(ch) <= 0x9FFF)
+        latin = len(text) - cjk
+        budget = latin * cls.TOKENS_PER_LATIN_CHAR + cjk * cls.TOKENS_PER_CJK_CHAR
+        return int(min(cls.MAX_AUDIO_TOKENS, max(cls.MIN_AUDIO_TOKENS, budget)))
 
     def load(self) -> None:
         if self.tts is not None:
@@ -225,10 +253,18 @@ class XTTSFast:
         elapsed = time.perf_counter() - start
         print(f"[XTTSFast] Loaded in {elapsed:.2f}s | sample_rate={self.sample_rate}")
 
-    def record_reference(self, seconds: int = 8, sample_rate: int = 24000) -> Path:
+    def record_reference(
+        self,
+        seconds: int = 8,
+        sample_rate: int = 24000,
+        target_path: Path | str | None = None,
+        auto_generate_emotion_bank: bool = True,
+    ) -> Path:
         self.data_dir.mkdir(parents=True, exist_ok=True)
+        dest = Path(target_path) if target_path else self.reference_path
+        dest.parent.mkdir(parents=True, exist_ok=True)
 
-        print(f"[XTTSFast] Recording reference voice for {seconds}s...")
+        print(f"[XTTSFast] Recording reference voice for {seconds}s to {dest.name}...")
         print("[XTTSFast] Speak clearly and naturally.")
 
         audio = sd.rec(
@@ -237,58 +273,259 @@ class XTTSFast:
             channels=1,
             dtype="float32",
         )
-        sd.wait()
+        from core.runtime_guard import wait_for_recording
+        wait_for_recording(seconds)
 
         audio = np.asarray(audio, dtype=np.float32).reshape(-1)
         audio = self._safe_normalize(audio)
 
-        sf.write(str(self.reference_path), audio, sample_rate)
+        if dest.exists():
+            try:
+                os.chmod(dest, stat.S_IWRITE | stat.S_IREAD)
+            except Exception:
+                pass
+        sf.write(str(dest), audio, sample_rate)
+        try:
+            os.chmod(dest, stat.S_IWRITE | stat.S_IREAD)
+        except Exception:
+            pass
+        print(f"[XTTSFast] Reference saved: {dest}")
+        return dest
 
-        print(f"[XTTSFast] Reference saved: {self.reference_path}")
-        return self.reference_path
+    def import_reference(
+        self,
+        source_path: Path | str,
+        target_path: Path | str | None = None,
+        auto_generate_emotion_bank: bool = True,
+    ) -> Path:
+        src = Path(source_path)
+        dest = Path(target_path) if target_path else self.reference_path
+        dest.parent.mkdir(parents=True, exist_ok=True)
 
-    def speak(self, text: str) -> None:
+        if not src.exists():
+            raise FileNotFoundError(f"Source audio not found: {src}")
+
+        y, sr = sf.read(str(src), dtype="float32")
+        if y.ndim > 1:
+            y = np.mean(y, axis=1)
+        y = self._safe_normalize(np.asarray(y, dtype=np.float32))
+
+        if sr != self.sample_rate:
+            import librosa
+            y = librosa.resample(y, orig_sr=sr, target_sr=self.sample_rate)
+            sr = self.sample_rate
+
+        sf.write(str(dest), y, sr)
+        print(f"[XTTSFast] Imported reference voice to: {dest}")
+        return dest
+
+    def get_or_compute_latents(self, ref_path: Path | str) -> tuple[Any, Any]:
+        """
+        Computes or retrieves cached XTTS speaker conditioning latents (gpt_cond_latent, speaker_embedding).
+        Avoids 1.5s per-sentence re-computation overhead and eliminates repetitive disk I/O.
+        """
+        ref = Path(ref_path).resolve()
+        if not ref.exists():
+            return None, None
+
+        # Verify biometric and legal consent via CVCG gate (GDPR Art. 9 & SAG-AFTRA compliance)
+        from core.security.consent_guard import DualFactorBiometricGuard
+        guard = DualFactorBiometricGuard.get_instance()
+        is_auth, msg, meta = guard.verify_reference_audio(ref)
+        if not is_auth:
+            print(f"[CVCG Intercept] {msg}")
+            raise PermissionError(f"CVCG Security Gate Blocked Speaker Conditioning:\n{msg}")
+
+        try:
+            mtime = ref.stat().st_mtime
+            key = str(ref)
+
+            if key in self._conditioning_cache:
+                cached_mtime, gpt_cond_latent, speaker_embedding = self._conditioning_cache[key]
+                if cached_mtime == mtime:
+                    return gpt_cond_latent, speaker_embedding
+
+            if len(self._conditioning_cache) >= 3 and key not in self._conditioning_cache:
+                oldest_key = next(iter(self._conditioning_cache))
+                del self._conditioning_cache[oldest_key]
+                gc.collect()
+                try:
+                    import torch
+                    if torch.cuda.is_available():
+                        torch.cuda.empty_cache()
+                except Exception:
+                    pass
+
+            syn = getattr(self.tts, "synthesizer", None)
+            tm = getattr(syn, "tts_model", None) if syn else None
+            if tm is not None and hasattr(tm, "get_conditioning_latents"):
+                gpt_cond_latent, speaker_embedding = tm.get_conditioning_latents(
+                    audio_path=str(ref),
+                )
+                self._conditioning_cache[key] = (mtime, gpt_cond_latent, speaker_embedding)
+                return gpt_cond_latent, speaker_embedding
+        except Exception as e:
+            print(f"[XTTSFast] Could not get conditioning latents: {e}")
+
+        return None, None
+
+    def clear_conditioning_cache(self) -> None:
+        self._conditioning_cache.clear()
+        gc.collect()
+        try:
+            import torch
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+        except Exception:
+            pass
+
+    def set_speaker_reference(self, ref_path: Path | str) -> None:
+        p = Path(ref_path)
+        if p.exists():
+            from core.security.consent_guard import DualFactorBiometricGuard
+            guard = DualFactorBiometricGuard.get_instance()
+            is_auth, msg, meta = guard.verify_reference_audio(p)
+            if not is_auth:
+                print(f"[CVCG Intercept] {msg}")
+                raise PermissionError(f"CVCG Security Gate Blocked Reference Configuration:\n{msg}")
+            self.reference_path = p
+        if len(self._conditioning_cache) > 2:
+            key = str(self.reference_path.resolve())
+            retained = {}
+            if key in self._conditioning_cache:
+                retained[key] = self._conditioning_cache[key]
+            self._conditioning_cache = retained
+        gc.collect()
+        try:
+            import torch
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+        except Exception:
+            pass
+
+    def cancel_playback(self) -> None:
+        """Ask any in-flight synthesize_to_file(play_audio=True) to skip its playback."""
+        self._cancel_playback.set()
+
+    def synthesize_to_file(self, *args, **kwargs) -> tuple[Path, float, float, float]:
+        """Thread-safe entry point: serializes GPU access, output is unchanged."""
+        from core.runtime_guard import GPU_TTS_LOCK
+
+        with GPU_TTS_LOCK:
+            return self._synthesize_to_file_unlocked(*args, **kwargs)
+
+    def _synthesize_to_file_unlocked(
+        self,
+        text: str,
+        output_path: Path | str | None = None,
+        play_audio: bool = False,
+        speaker_wav: Path | str | None = None,
+        speed: float = 1.0,
+        temperature: float = 0.65,
+        nfe_step: int | None = None,
+        **kwargs,
+    ) -> tuple[Path, float, float, float]:
         if self.tts is None:
             self.load()
+
+        if play_audio:
+            self._cancel_playback.clear()
 
         original_text = str(text).strip()
         text = self._sanitize_for_tts(original_text)
 
+        out_p = Path(output_path) if output_path else self.output_path
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+
         if not text:
             print("[XTTSFast] No speakable text after sanitization.")
-            return
+            return out_p, 0.0, 0.0, 0.0
 
-        if not self.reference_path.exists():
+        ref_target = Path(speaker_wav) if speaker_wav else self.reference_path
+        if not ref_target.exists():
+            ref_target = self.reference_path
+
+        if not ref_target.exists():
             raise FileNotFoundError(
-                f"Reference voice not found: {self.reference_path}\n"
-                "Please click Record Reference first."
+                f"Reference voice not found: {ref_target}\n"
+                "Please configure or record the reference voice first."
             )
 
-        speaker_wav = self._prepare_temp_reference()
-
-        print(f"[XTTSFast] Speaking sanitized text: {text[:180]}")
+        print(f"[XTTSFast] Synthesizing (spd={speed:.2f}, temp={temperature:.2f}, ref={ref_target.name}): {text[:180]}")
 
         start = time.perf_counter()
 
-        try:
-            wav = self.tts.tts(
-                text=text,
-                speaker_wav=str(speaker_wav),
-                language=self.language,
-                enable_text_splitting=False,
-            )
-        except TypeError:
-            wav = self.tts.tts(
-                text=text,
-                speaker_wav=str(speaker_wav),
-                language=self.language,
-                split_sentences=False,
-            )
+        syn = getattr(self.tts, "synthesizer", None)
+        tm = getattr(syn, "tts_model", None) if syn else None
+
+        gpt_latent, spk_emb = self.get_or_compute_latents(ref_target)
+        if tm is not None and gpt_latent is not None and spk_emb is not None and hasattr(tm, "inference"):
+            try:
+                max_new_tokens = self._audio_token_budget(text)
+                out = tm.inference(
+                    text=text,
+                    language=self.language,
+                    gpt_cond_latent=gpt_latent,
+                    speaker_embedding=spk_emb,
+                    speed=float(speed),
+                    temperature=float(temperature),
+                    repetition_penalty=10.0,
+                    top_k=50,
+                    top_p=0.85,
+                    enable_text_splitting=False,
+                    max_new_tokens=max_new_tokens,
+                )
+                wav = out["wav"] if isinstance(out, dict) and "wav" in out else out
+            except Exception as e:
+                print(f"[XTTSFast] Direct cached inference fallback: {e}")
+                prepared_wav = self._prepare_temp_reference(ref_target)
+                wav = self.tts.tts(
+                    text=text,
+                    speaker_wav=str(prepared_wav),
+                    language=self.language,
+                    speed=float(speed),
+                    enable_text_splitting=False,
+                    temperature=float(temperature),
+                )
+        else:
+            prepared_wav = self._prepare_temp_reference(ref_target)
+            try:
+                wav = self.tts.tts(
+                    text=text,
+                    speaker_wav=str(prepared_wav),
+                    language=self.language,
+                    speed=float(speed),
+                    enable_text_splitting=False,
+                    temperature=float(temperature),
+                )
+            except TypeError:
+                try:
+                    wav = self.tts.tts(
+                        text=text,
+                        speaker_wav=str(prepared_wav),
+                        language=self.language,
+                        speed=float(speed),
+                        split_sentences=False,
+                    )
+                except TypeError:
+                    wav = self.tts.tts(
+                        text=text,
+                        speaker_wav=str(prepared_wav),
+                        language=self.language,
+                    )
+
+        from core.audio_utils import clean_speech_waveform, play_clean_audio
 
         audio = self._to_numpy_audio(wav)
-        audio = self._safe_normalize(audio)
+        # Apply DC offset removal and smooth anti-click Hann window
+        audio = clean_speech_waveform(audio, sr=self.sample_rate)
 
-        sf.write(str(self.output_path), audio, self.sample_rate)
+        sf.write(str(out_p), audio, self.sample_rate)
+        try:
+            from core.security.consent_guard import DualFactorBiometricGuard
+            DualFactorBiometricGuard.append_watermark_metadata(out_p)
+        except Exception:
+            pass
 
         synth_time = time.perf_counter() - start
         audio_seconds = len(audio) / float(self.sample_rate)
@@ -298,10 +535,44 @@ class XTTSFast:
             f"[XTTSFast] Synthesized in {synth_time:.2f}s | "
             f"audio={audio_seconds:.2f}s | RTF={rtf:.3f}"
         )
-        print(f"[XTTSFast] Output saved: {self.output_path}")
+        print(f"[XTTSFast] Output saved: {out_p}")
 
-        sd.play(audio, self.sample_rate)
-        sd.wait()
+        if play_audio:
+            if self._cancel_playback.is_set():
+                print("[XTTSFast] Playback cancelled by user.")
+            else:
+                # Play seamlessly via hardware WASAPI without MME resampler buzzing or pops
+                play_clean_audio(audio, sr=self.sample_rate, blocking=True, stop_event=self._cancel_playback)
+
+        gc.collect()
+        try:
+            import torch
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+        except Exception:
+            pass
+
+        return out_p, synth_time, audio_seconds, rtf
+
+    def speak(
+        self,
+        text: str,
+        speaker_wav: Path | str | None = None,
+        speed: float = 1.0,
+        temperature: float = 0.65,
+        nfe_step: int | None = None,
+        **kwargs,
+    ) -> None:
+        self.synthesize_to_file(
+            text,
+            output_path=self.output_path,
+            play_audio=True,
+            speaker_wav=speaker_wav,
+            speed=speed,
+            temperature=temperature,
+            nfe_step=nfe_step,
+            **kwargs,
+        )
 
     def _sanitize_for_tts(self, text: str) -> str:
         if text is None:
@@ -397,14 +668,32 @@ class XTTSFast:
             text,
         )
 
-        # Reduce repeated punctuation.
+        # Convert ellipses: end of line -> period; middle -> comma
+        text = re.sub(r"(?:\.{2,}|…+)\s*$", ". ", text)
+        text = re.sub(r"(?:\.{2,}|…+)", ", ", text)
+
+        # Only replace em-dashes and spaced hyphens; PRESERVE compound word hyphens
+        text = re.sub(r"(?:——|—|--+|\s-\s)", ", ", text)
+        text = re.sub(r"[;；:：]", ", ", text)
         text = re.sub(r"[!！]{2,}", "!", text)
         text = re.sub(r"[?？]{2,}", "?", text)
-        text = re.sub(r"[.。]{3,}", ".", text)
         text = re.sub(r"[,，]{2,}", ",", text)
+        text = re.sub(r"[.。]{2,}", ".", text)
+
+        # Remove stray punctuation at start or end that causes awkward audio clicks
+        text = re.sub(r"^[,\s;:\-—]+", "", text)
+        text = re.sub(r"[,;:\-—\s]+$", ".", text)
 
         # Collapse spaces.
         text = re.sub(r"\s+", " ", text).strip()
+
+        # Guard against ultra-short inputs that starve the autoregressive GPT decoder
+        if len(text.split()) < 3 and len(text) < 18:
+            clean_bare = text.lower().rstrip(".,!? ")
+            if clean_bare in {"yes", "yeah", "no", "sure", "right", "agreed", "okay", "fine"}:
+                text = f"Well, {text}"
+            elif len(text) < 14:
+                text = f"Yes, {text}"
 
         # Avoid sending extremely long text to XTTS at once.
         max_chars = 900
@@ -428,8 +717,9 @@ class XTTSFast:
 
         return text
 
-    def _prepare_temp_reference(self) -> Path:
-        data, sample_rate = sf.read(str(self.reference_path), dtype="float32")
+    def _prepare_temp_reference(self, source_path: Path | str | None = None) -> Path:
+        src = Path(source_path) if source_path else self.reference_path
+        data, sample_rate = sf.read(str(src), dtype="float32")
 
         if data.ndim > 1:
             data = np.mean(data, axis=1)

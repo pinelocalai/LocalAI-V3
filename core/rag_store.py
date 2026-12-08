@@ -46,8 +46,11 @@ class RAGStore:
         root_dir: Path,
         knowledge_dir: Path | None = None,
         rag_dir: Path | None = None,
+        backend: str = "langchain",
+        embedding_model: str | None = None,
     ) -> None:
         self.root_dir = Path(root_dir)
+        self.backend = str(backend or "langchain").lower().strip()
 
         self.knowledge_dir = (
             Path(knowledge_dir)
@@ -71,6 +74,20 @@ class RAGStore:
         self.vectorizer: Any | None = None
         self.matrix: Any | None = None
         self.is_loaded = False
+
+        self.langchain_store: Any | None = None
+        if self.backend == "langchain":
+            try:
+                from core.langchain_rag import LangChainRAGStore
+                self.langchain_store = LangChainRAGStore(
+                    root_dir=self.root_dir,
+                    knowledge_dir=self.knowledge_dir,
+                    rag_dir=self.rag_dir,
+                    embedding_model=embedding_model,
+                )
+            except Exception as exc:
+                print(f"[RAGStore] LangChain backend init failed ({exc}), falling back to lite TF-IDF.")
+                self.backend = "lite"
 
     def create_bootstrap_project_profile(self, overwrite: bool = False) -> Path:
         path = self.knowledge_dir / "LocalAI_Project_Profile.md"
@@ -146,10 +163,18 @@ For project, thesis, coursework, or document questions:
 
     def build_index(
         self,
-        chunk_size: int = 900,
-        chunk_overlap: int = 150,
+        chunk_size: int = 600,
+        chunk_overlap: int = 100,
         max_features: int = 50000,
+        **kwargs,
     ) -> dict[str, Any]:
+        if self.backend == "langchain" and self.langchain_store is not None:
+            return self.langchain_store.build_index(
+                chunk_size=chunk_size,
+                chunk_overlap=chunk_overlap,
+                **kwargs,
+            )
+
         try:
             from sklearn.feature_extraction.text import TfidfVectorizer
         except Exception as exc:
@@ -234,14 +259,30 @@ For project, thesis, coursework, or document questions:
         return meta
 
     def load_index(self) -> None:
+        if self.backend == "langchain" and self.langchain_store is not None:
+            try:
+                self.langchain_store.load_index()
+                self.is_loaded = True
+                return
+            except FileNotFoundError:
+                if self.index_path.exists():
+                    print("[RAGStore] FAISS index not found, falling back to legacy TF-IDF index.")
+                    self.backend = "lite"
+                else:
+                    raise
+
         if self.is_loaded:
             return
 
         if not self.index_path.exists():
-            raise FileNotFoundError(
-                f"RAG index not found: {self.index_path}. "
-                "Run tools/build_rag_index.py first."
-            )
+            try:
+                print(f"[RAGStore] Index not found at {self.index_path}. Auto-building bootstrap index...")
+                self.create_bootstrap_project_profile(overwrite=False)
+                self.build_index()
+                return
+            except Exception as e:
+                print(f"[RAGStore] Auto-build failed: {e}")
+                return
 
         with self.index_path.open("rb") as f:
             payload = pickle.load(f)
@@ -257,6 +298,17 @@ For project, thesis, coursework, or document questions:
         top_k: int = 3,
         min_score: float = 0.02,
     ) -> list[RAGSearchResult]:
+        if self.backend == "langchain" and self.langchain_store is not None:
+            try:
+                return self.langchain_store.search(
+                    query=query,
+                    top_k=top_k,
+                    min_score=min_score,
+                )
+            except Exception as exc:
+                print(f"[RAGStore] LangChain search failed ({exc}), falling back to lite TF-IDF.")
+                self.backend = "lite"
+
         query = str(query or "").strip()
 
         if not query:
@@ -306,6 +358,14 @@ For project, thesis, coursework, or document questions:
         max_chars: int = 1200,
         min_score: float = 0.02,
     ) -> str:
+        if self.backend == "langchain" and self.langchain_store is not None:
+            return self.langchain_store.retrieve_context(
+                query=query,
+                top_k=top_k,
+                max_chars=max_chars,
+                min_score=min_score,
+            )
+
         results = self.search(
             query=query,
             top_k=top_k,
@@ -333,9 +393,27 @@ For project, thesis, coursework, or document questions:
 
         return text
 
+    def get_retriever(self, top_k: int = 3):
+        """Return native LangChain Retriever for LCEL pipeline usage."""
+        if self.backend == "langchain" and self.langchain_store is not None:
+            return self.langchain_store.get_retriever(top_k=top_k)
+        raise NotImplementedError("Retriever is only available with backend='langchain'")
+
+    def get_vectorstore(self):
+        """Return native LangChain FAISS VectorStore."""
+        if self.backend == "langchain" and self.langchain_store is not None:
+            if not self.langchain_store.is_loaded:
+                self.langchain_store.load_index()
+            return self.langchain_store._vectorstore
+        raise NotImplementedError("VectorStore is only available with backend='langchain'")
+
     def status(self) -> dict[str, Any]:
+        if self.backend == "langchain" and self.langchain_store is not None:
+            return self.langchain_store.status()
+
         status = {
             "version": "V4.0 Lite RAG",
+            "backend": "lite",
             "knowledge_dir": str(self.knowledge_dir),
             "rag_dir": str(self.rag_dir),
             "index_path": str(self.index_path),

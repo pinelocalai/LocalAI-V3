@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 280" width="1200" height="280">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B1120"/>
+      <stop offset="55%" stop-color="#111A2E"/>
+      <stop offset="100%" stop-color="#0D1526"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="82%" cy="48%" r="36%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.18"/>
+      <stop offset="55%" stop-color="#6366F1" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#0B1120" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="waveGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#6366F1"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1200" height="280" rx="16" fill="url(#bg)"/>
+  <rect width="1200" height="280" rx="16" fill="url(#glow)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="278.5" rx="15.5" fill="none" stroke="#1E293B" stroke-width="1.5"/>
+
+  <!-- Subtle top accent hairline -->
+  <rect x="48" y="0" width="220" height="3" rx="1.5" fill="url(#accent)"/>
+
+  <!-- Subtle engineering grid dots (right side) -->
+  <g fill="#334155" opacity="0.35">
+    <circle cx="840" cy="48" r="1.5"/><circle cx="872" cy="48" r="1.5"/><circle cx="904" cy="48" r="1.5"/><circle cx="936" cy="48" r="1.5"/><circle cx="968" cy="48" r="1.5"/><circle cx="1000" cy="48" r="1.5"/><circle cx="1032" cy="48" r="1.5"/><circle cx="1064" cy="48" r="1.5"/><circle cx="1096" cy="48" r="1.5"/><circle cx="1128" cy="48" r="1.5"/>
+    <circle cx="840" cy="232" r="1.5"/><circle cx="872" cy="232" r="1.5"/><circle cx="904" cy="232" r="1.5"/><circle cx="936" cy="232" r="1.5"/><circle cx="968" cy="232" r="1.5"/><circle cx="1000" cy="232" r="1.5"/><circle cx="1032" cy="232" r="1.5"/><circle cx="1064" cy="232" r="1.5"/><circle cx="1096" cy="232" r="1.5"/><circle cx="1128" cy="232" r="1.5"/>
+  </g>
+
+  <!-- Acoustic Waveform Emblem (Right) -->
+  <g transform="translate(836, 140)" fill="url(#waveGrad)">
+    <rect x="0"   y="-14" width="6" height="28" rx="3" opacity="0.45"/>
+    <rect x="14"  y="-28" width="6" height="56" rx="3" opacity="0.60"/>
+    <rect x="28"  y="-44" width="6" height="88" rx="3" opacity="0.75"/>
+    <rect x="42"  y="-22" width="6" height="44" rx="3" opacity="0.55"/>
+    <rect x="56"  y="-58" width="6" height="116" rx="3" opacity="0.90"/>
+    <rect x="70"  y="-74" width="6" height="148" rx="3" opacity="1.00"/>
+    <rect x="84"  y="-48" width="6" height="96" rx="3" opacity="0.85"/>
+    <rect x="98"  y="-34" width="6" height="68" rx="3" opacity="0.70"/>
+    <rect x="112" y="-64" width="6" height="128" rx="3" opacity="0.95"/>
+    <rect x="126" y="-82" width="6" height="164" rx="3" opacity="1.00"/>
+    <rect x="140" y="-52" width="6" height="104" rx="3" opacity="0.85"/>
+    <rect x="154" y="-30" width="6" height="60" rx="3" opacity="0.70"/>
+    <rect x="168" y="-68" width="6" height="136" rx="3" opacity="0.95"/>
+    <rect x="182" y="-44" width="6" height="88" rx="3" opacity="0.80"/>
+    <rect x="196" y="-24" width="6" height="48" rx="3" opacity="0.65"/>
+    <rect x="210" y="-50" width="6" height="100" rx="3" opacity="0.85"/>
+    <rect x="224" y="-36" width="6" height="72" rx="3" opacity="0.70"/>
+    <rect x="238" y="-18" width="6" height="36" rx="3" opacity="0.50"/>
+    <rect x="252" y="-26" width="6" height="52" rx="3" opacity="0.60"/>
+    <rect x="266" y="-12" width="6" height="24" rx="3" opacity="0.40"/>
+  </g>
+
+  <!-- Subtle baseline through waveform -->
+  <line x1="820" y1="140" x2="1126" y2="140" stroke="#38BDF8" stroke-opacity="0.22" stroke-width="1"/>
+
+  <!-- Eyebrow -->
+  <text x="56" y="66" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600" letter-spacing="2.2" fill="#38BDF8">
+    LONDON METROPOLITAN UNIVERSITY  ·  MSC ARTIFICIAL INTELLIGENCE
+  </text>
+
+  <!-- Main Title -->
+  <text x="56" y="126" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="50" font-weight="700" letter-spacing="-0.8" fill="#F8FAFC">
+    VoiceStudio-Edge
+  </text>
+
+  <!-- Subtitle -->
+  <text x="56" y="164" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="17" font-weight="400" fill="#94A3B8">
+    Air-Gapped, Edge-Native Autonomous Voice Agent for Confidential Film ADR Dubbing
+  </text>
+
+  <!-- Spec Pills -->
+  <g transform="translate(56, 198)" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="12.5" font-weight="600">
+    <rect x="0" y="0" width="148" height="32" rx="8" fill="#1E293B" stroke="#334155" stroke-width="1"/>
+    <circle cx="16" cy="16" r="4" fill="#38BDF8"/>
+    <text x="28" y="20.5" fill="#E2E8F0">6.15 GB VRAM</text>
+
+    <rect x="160" y="0" width="166" height="32" rx="8" fill="#1E293B" stroke="#334155" stroke-width="1"/>
+    <circle cx="176" cy="16" r="4" fill="#818CF8"/>
+    <text x="188" y="20.5" fill="#E2E8F0">2.12 s TTFA (18.2×)</text>
+
+    <rect x="338" y="0" width="174" height="32" rx="8" fill="#1E293B" stroke="#334155" stroke-width="1"/>
+    <circle cx="354" cy="16" r="4" fill="#34D399"/>
+    <text x="366" y="20.5" fill="#E2E8F0">100% CVCG Gate</text>
+
+    <rect x="524" y="0" width="168" height="32" rx="8" fill="#1E293B" stroke="#334155" stroke-width="1"/>
+    <circle cx="540" cy="16" r="4" fill="#FBBF24"/>
+    <text x="552" y="20.5" fill="#E2E8F0">EU AI Act Art. 50</text>
+  </g>
+</svg>

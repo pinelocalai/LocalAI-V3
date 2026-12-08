@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "voicestudio-edge"
+version = "1.0.0"
+description = "An Air-Gapped, Edge-Native Autonomous Voice Agent for Confidential Film ADR Dubbing on 8 GB GPUs"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10,<3.13"
+authors = [
+  { name = "Xiaotian Huang" }
+]
+keywords = [
+  "voice-agent",
+  "edge-ai",
+  "air-gapped",
+  "text-to-speech",
+  "xtts-v2",
+  "gguf",
+  "anti-cloning",
+  "watermarking",
+  "model-context-protocol",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: Microsoft :: Windows",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Topic :: Multimedia :: Sound/Audio :: Speech",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.urls]
+Homepage = "https://huggingface.co/pine66666/voicestudio-agent"
+Repository = "https://huggingface.co/pine66666/voicestudio-agent"
+Documentation = "https://huggingface.co/pine66666/voicestudio-agent/tree/main/docs"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+pythonpath = ["."]
